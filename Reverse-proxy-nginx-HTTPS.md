@@ -33,7 +33,17 @@ server {
 
 - **`X-Forwarded-Proto $scheme`** : sans cet en-tête, l'app croit être en HTTP et génère des URL/liens en `http://` (l'enrôlement d'agent et `deploy.php` cassent). `deploy.php` s'appuie dessus pour détecter le HTTPS.
 - **URL publique** : dans **Paramètres**, renseignez l'URL publique (`https://inventorflow.example.com`) pour que les commandes de déploiement et les liens soient corrects.
-- **Agent et redirections 301** : l'agent suit les redirections HTTP→HTTPS (`curl -L`). Si vous générez la commande d'agent en `http://`, le proxy redirige en `https://` → l'option `-L` est nécessaire (déjà incluse dans les commandes générées).
+- **Agent : même scheme que le serveur.** L'agent doit joindre le serveur dans le **même protocole** que celui par lequel il a été déployé (HTTPS). `deploy.php` règle ça automatiquement via `X-Forwarded-Proto` (voir le piège ci-dessous).
+
+## ⚠️ Piège : l'agent en `http://` derrière le proxy (POST vidé par le 301)
+
+Cas réellement rencontré : l'agent se déploie mais la **supervision échoue** avec `HTTP 400 — Invalid JSON body`, alors que le JSON envoyé est valide.
+
+- **Cause** : l'agent avait été généré avec une URL en `http://`. Le proxy répond `301 → https://`, et `curl -L` **suit la redirection mais abandonne le corps du POST** (comportement standard de curl sur un 301). Le serveur reçoit donc un corps **vide** → `Invalid JSON body`.
+- **Correctif** : l'agent doit pointer directement en `https://`. `deploy.php` détecte le scheme réel via **`X-Forwarded-Proto`** (et `X-Forwarded-Ssl` / port 443) — d'où l'importance de l'en-tête `proxy_set_header X-Forwarded-Proto $scheme;`.
+- **Vérifier** : la 1ʳᵉ ligne de l'agent généré doit contenir `IF_SERVER="https://…"`. Si c'est `http://`, c'est que le proxy ne transmet pas `X-Forwarded-Proto` — corrigez la conf nginx puis re-déployez l'agent.
+
+> Disponible à partir de la **v1.0.5**. Pour un agent déjà installé en `http://`, il suffit de **re-déployer** depuis la fiche client.
 
 ## ⚠️ Piège : le cache du proxy (statiques)
 
