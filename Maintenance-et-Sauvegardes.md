@@ -20,6 +20,31 @@ bash install/install.sh --help          # aide complète + valeurs de config act
   - Par défaut → **conservation** des données.
 - **Configuration** : port, répertoire, identifiants DB, mot de passe admin se règlent **en tête du script** (`APP_PORT`, `INSTALL_DIR`, `DB_*`, `ADMIN_PASS`).
 
+> ⛔ **`install.sh` est réservé aux installations NEUVES.** Il réimporte le schéma (`install.sql` fait des `DROP TABLE`) : le relancer sur une install en production **effacerait vos données**. Par sécurité, le script **refuse** désormais de s'exécuter s'il détecte une base InventorFlow déjà peuplée (sauf choix explicite « Tout écraser »). **Pour mettre à jour, voir ci-dessous — jamais `install.sh`.**
+
+---
+
+## Mises à jour
+
+**Ne relancez jamais `install.sh`** pour mettre à jour (voir l'avertissement ci-dessus). Utilisez l'une de ces méthodes **non destructives** (sauvegarde auto avant migration, `config/` préservé) :
+
+### En un clic (recommandé)
+**Administration → Mises à jour** : recherche la dernière version, affiche les notes, et installe en un clic.
+
+Si le bouton indique que la **règle sudo** n'est pas configurée (install antérieure à la fonctionnalité), activez-la **une fois** — opération **sûre, sans toucher aux données** :
+```bash
+sudo bash maintenance/enable-oneclick.sh          # serveur web = www-data (défaut)
+sudo bash maintenance/enable-oneclick.sh nginx    # ou un autre utilisateur web
+```
+
+### En ligne de commande
+```bash
+sudo bash maintenance/update.sh            # vers la dernière release
+sudo bash maintenance/update.sh --dry-run  # simulation, ne modifie rien
+```
+
+> Les **agents** déployés se mettent à jour **automatiquement** (ils comparent leur version au serveur) — aucun re-déploiement manuel.
+
 ---
 
 ## Sauvegardes
