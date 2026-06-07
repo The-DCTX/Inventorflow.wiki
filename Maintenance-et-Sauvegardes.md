@@ -56,11 +56,22 @@ sudo bash maintenance/backup.sh
 - Produit un dump SQL **compressé** dans `<INSTALL_DIR>/backups/`.
 - Déclenchable aussi depuis l'app (API `backup.php`).
 
-**Restauration :**
+**Restauration — depuis l'interface (recommandé) :**
+
+**Sauvegardes → Restaurer une sauvegarde** : choisissez un jeu de sauvegarde, **explorez** son contenu (arborescence des fichiers, tables de la base) puis restaurez la **base de données et/ou les fichiers**, au choix. Une **sauvegarde de sécurité horodatée** (`presafe-AAAA-MM-JJ_HHMMSS`) est créée automatiquement **avant** toute restauration : un retour en arrière est toujours possible.
+
+**Page de restauration de secours :**
+
+Si l'application est inaccessible (interface cassée), ouvrez **`/recovery.php`** — une page autonome protégée par un **mot de passe de secours dédié**, indépendant de la base de données (défini dans **Sauvegardes → Restauration de secours**). Elle permet d'explorer et de restaurer une sauvegarde sans passer par la connexion habituelle, et fonctionne même si le reste du site est cassé.
+
+**Restauration manuelle (ligne de commande) :**
 ```bash
-gunzip -c backups/inventorflow-AAAAMMJJ.sql.gz | mysql -u inventorflow -p inventorflow
+sudo bash maintenance/restore.sh --db db-AAAA-MM-JJ.sql.gz                                   # base seule
+sudo bash maintenance/restore.sh --files files-AAAA-MM-JJ.tar.gz                             # fichiers seuls
+sudo bash maintenance/restore.sh --db db-AAAA-MM-JJ.sql.gz --files files-AAAA-MM-JJ.tar.gz   # les deux
+sudo bash maintenance/restore.sh --db db-AAAA-MM-JJ.sql.gz --dry-run                         # vérifier sans appliquer
 ```
-*(utilisez l'utilisateur et la base définis dans `config/db.php`).*
+*(les sauvegardes sont dans `<INSTALL_DIR>/backups/` ; `config/db.php` est préservé lors de la restauration des fichiers).*
 
 **Rétention automatique (cron, 3 h chaque nuit) :**
 ```bash
