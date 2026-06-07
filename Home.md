@@ -24,4 +24,5 @@ Guide d'**utilisation au quotidien**. Pour la présentation, l'installation, l'a
 ### 🌐 Infrastructure
 | Page | Description |
 |------|-------------|
+| 🐳 **[Docker](Docker)** | déploiement clé en main via Docker Compose (app + MariaDB) |
 | 🔁 **[Reverse proxy nginx (HTTPS)](Reverse-proxy-nginx-HTTPS)** | mettre InventorFlow derrière nginx : HTTPS, cache, hairpin NAT |
