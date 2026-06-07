@@ -5,8 +5,15 @@ Pile complète (application + base MariaDB) via **Docker Compose**.
 ## Démarrage
 ```bash
 cp .env.example .env      # réglez les mots de passe, le port, etc.
+
+# Image officielle pré-construite (rapide, multi-arch amd64/arm64 — recommandé) :
+docker compose pull && docker compose up -d
+
+# — ou — compiler depuis les sources (développement) :
 docker compose up -d --build
 ```
+
+> L'image officielle est publiée sur **GHCR** à chaque release : `ghcr.io/the-dctx/inventorflow:<version>` (et `:latest`). Elle évite toute compilation locale — appréciable sur ARM (Raspberry Pi, Freebox…).
 - **Application** : http://localhost:8080 *(ou `http://<IP_DU_SERVEUR>:8080` si Docker tourne sur une autre machine)*
 - **Login** : `admin` / valeur de `ADMIN_PASS`
 
